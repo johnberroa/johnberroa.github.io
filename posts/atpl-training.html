@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-palette="lime" data-style="soft">
+<html lang="en" data-palette="burnt" data-style="soft">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,8 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="light dark" />
   <title>Post — John Berroa</title>
-  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../assets/img/favicon-32.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.jpg" />
   <meta name="theme-color" content="#0f172a" />
   <script>
     (function () {
@@ -17,7 +18,7 @@
         var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         el.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
         var p = localStorage.getItem("palette");
-        if (["slate","forest","sunset","violet","rose","ocean","mono","lime"].indexOf(p) > -1) el.setAttribute("data-palette", p);
+        if (["slate","forest","sunset","violet","rose","ocean","mono","lime","burnt"].indexOf(p) > -1) el.setAttribute("data-palette", p);
         var s = localStorage.getItem("style");
         if (["soft","flat"].indexOf(s) > -1) el.setAttribute("data-style", s);
       } catch (e) {}

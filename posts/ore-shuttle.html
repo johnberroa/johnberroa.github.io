@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-palette="lime" data-style="soft">
+<html lang="en" data-palette="burnt" data-style="soft">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: https:; media-src 'self' https:; font-src 'self' https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https:; connect-src 'self' https:; frame-src 'self' https:; form-action 'self' https:; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="light dark" />
-  <title>Blog — John Berroa</title>
-  <meta name="description" content="Posts on automation, aviation, and data science." />
-  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+  <title>Post — John Berroa</title>
+  <link rel="icon" href="../assets/img/favicon-32.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.jpg" />
   <meta name="theme-color" content="#0f172a" />
   <script>
     (function () {
@@ -18,7 +18,7 @@
         var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         el.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
         var p = localStorage.getItem("palette");
-        if (["slate","forest","sunset","violet","rose","ocean","mono","lime"].indexOf(p) > -1) el.setAttribute("data-palette", p);
+        if (["slate","forest","sunset","violet","rose","ocean","mono","lime","burnt"].indexOf(p) > -1) el.setAttribute("data-palette", p);
         var s = localStorage.getItem("style");
         if (["soft","flat"].indexOf(s) > -1) el.setAttribute("data-style", s);
       } catch (e) {}
@@ -31,10 +31,10 @@
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <header id="navbar" class="navbar" aria-label="Primary"></header>
   <nav id="dot-rail" class="dot-rail" aria-label="Section navigation" hidden></nav>
-  <main id="content"></main>
+  <main id="content" data-blog-slug="ore-shuttle"></main>
   <footer id="site-footer" class="footer"></footer>
   <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" hidden></button>
-  <script>window.SITE_PAGE = "blog-index";</script>
+  <script>window.SITE_PAGE = "blog-post";</script>
   <script src="../config.js"></script>
   <script src="../js/main.js"></script>
 </body>

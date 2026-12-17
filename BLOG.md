@@ -1,6 +1,8 @@
 # Blog
 
-The home page has a **Blog** section (post cards). The full archive is at [/blog/](blog/index.html). Each post is its own page under `/blog/<slug>.html`.
+The home page has a **Blog** section (post cards). The full archive is at [/posts/](posts/index.html). Each post is its own page under `/posts/<slug>.html`.
+
+> **Note:** We use `/posts/` instead of `/blog/` because GitHub Pages had a stale legacy page at `/blog/` on this domain.
 
 ## Add a new post
 
@@ -14,13 +16,13 @@ The home page has a **Blog** section (post cards). The full archive is at [/blog
      - `imageCaption`: optional line under the image
      - `imageLayout`: `"aside"` (image to the right of the title; default) or `"banner"` (wide image under the title block)
 
-2. **Create** `blog/<slug>.html` by copying an existing post file (e.g. `blog/crane-automation.html`) and change only:
+2. **Create** `posts/<slug>.html` by copying an existing post file (e.g. `posts/crane-automation.html`) and change only:
    ```html
    <main id="content" data-blog-slug="my-topic"></main>
    ```
 
 3. **Preview** with a local server from the repo root (`python3 -m http.server 8000`), then open:
-   - `http://127.0.0.1:8000/blog/my-topic.html`
+   - `http://127.0.0.1:8000/posts/my-topic.html`
 
 4. **Optional:** add the URL to `sitemap.xml` for search engines.
 

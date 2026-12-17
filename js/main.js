@@ -123,7 +123,7 @@
      =================================================================== */
   // Palette (accent colour). A visitor can switch it live from the command
   // palette; if they have, honour their saved choice — otherwise use config.
-  const PALETTES = ["slate", "forest", "sunset", "violet", "rose", "ocean", "mono", "lime"];
+  const PALETTES = ["slate", "forest", "sunset", "violet", "rose", "ocean", "mono", "lime", "burnt"];
   let savedPalette = null;
   try { savedPalette = localStorage.getItem("palette"); } catch (e) {}
   const startPalette = PALETTES.indexOf(savedPalette) > -1
@@ -197,7 +197,7 @@
     return path;
   }
 
-  // Paths from the home page vs pages under /blog/.
+  // Paths from the home page vs pages under /posts/.
   function indexUrl(hash) {
     const prefix = window.SITE_ASSET_PREFIX || "";
     const h = hash ? (hash.charAt(0) === "#" ? hash : "#" + hash) : "";
@@ -208,13 +208,13 @@
   function blogPostUrl(slug) {
     const prefix = window.SITE_ASSET_PREFIX || "";
     if (prefix) return slug + ".html";
-    return "blog/" + slug + ".html";
+    return "posts/" + slug + ".html";
   }
 
   function blogIndexUrl() {
     const prefix = window.SITE_ASSET_PREFIX || "";
     if (prefix) return "index.html";
-    return "blog/index.html";
+    return "posts/index.html";
   }
 
   function blogPosts() {

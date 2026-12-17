@@ -50,7 +50,7 @@ const SITE = {
      box on the website. Want fully custom colours? Open css/styles.css
      and edit the variables at the very top — the README shows you how. */
   theme: {
-    palette: "lime",         // 👉 EDIT — colour: "slate" "forest" "sunset" "violet" "rose" "ocean" "mono" "lime"
+    palette: "burnt",        // 👉 EDIT — colour: "slate" "forest" "sunset" "violet" "rose" "ocean" "mono" "lime" "burnt"
     style: "soft",           // 👉 EDIT — the "look": "soft" (rounded, default) or "flat" (squared/editorial)
     defaultMode: "auto",     // "auto" follows the visitor's device · or force "light" / "dark"
     font: "system",          // "system" (fast, no download) or a Google Font name — see README
@@ -400,7 +400,7 @@ const SITE = {
       },
       {
         name: "Spoken Languages",
-        items: ["English (native; ICAO Level 6)", "German (B2)"],
+        items: ["English (native)", "German (B2)"],
       },
       {
         name: "Programming Languages and Tools",
@@ -426,10 +426,10 @@ const SITE = {
   },
 
   /* ===================================================================
-     ===== BLOG  (index on the home page + full list at /blog/) =======
+     ===== BLOG  (index on the home page + full list at /posts/) =======
      ===================================================================
      Each post needs:
-       slug      · filename without .html (must match blog/<slug>.html)
+       slug      · filename without .html (must match posts/<slug>.html)
        title, date (YYYY-MM-DD), blurb · card teaser on the index
        tags      · optional
        paragraphs· full post body (one string per paragraph)

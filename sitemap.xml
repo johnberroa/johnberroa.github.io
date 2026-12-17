@@ -8,22 +8,22 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://johnberroa.github.io/blog/</loc>
+    <loc>https://johnberroa.github.io/posts/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://johnberroa.github.io/blog/crane-automation.html</loc>
+    <loc>https://johnberroa.github.io/posts/crane-automation.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://johnberroa.github.io/blog/ore-shuttle.html</loc>
+    <loc>https://johnberroa.github.io/posts/ore-shuttle.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://johnberroa.github.io/blog/atpl-training.html</loc>
+    <loc>https://johnberroa.github.io/posts/atpl-training.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
