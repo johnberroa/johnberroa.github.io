@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes js/contact-endpoint.js from CONTACT_FORM_ENDPOINT (.env or env var).
- * That file is gitignored; GitHub Actions runs this on deploy with a repo secret.
+ * Do not commit the output. GitHub Actions injects it on deploy using CONTACT_FORM_ENDPOINT.
  */
 import fs from "fs";
 import path from "path";
@@ -37,7 +37,7 @@ if (!endpoint && fs.existsSync(envPath)) {
 }
 
 const body =
-  "/* Generated — do not commit. See DEPLOY.md */\n" +
+  "/* Local only — do not commit. Production: deploy workflow + CONTACT_FORM_ENDPOINT secret. */\n" +
   "window.SITE_CONTACT_FORM_ACTION = " +
   JSON.stringify(endpoint) +
   ";\n";

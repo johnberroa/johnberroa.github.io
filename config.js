@@ -123,8 +123,8 @@ const SITE = {
     cv: {
       show: true,
       items: [
-        { label: "CV (English)", file: "assets/cv.pdf" },
-        { label: "CV (Deutsch)", file: "assets/cv-de.pdf" },
+        { label: "CV (English)", file: "assets/john_berroa_cv.pdf" },
+        { label: "CV (Deutsch)", file: "assets/john_berroa_cv_deutsch.pdf" },
       ],
     },
 
