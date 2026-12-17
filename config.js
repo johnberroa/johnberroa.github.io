@@ -345,7 +345,7 @@ const SITE = {
       },
       {
         title: "Ultralicht Lizenz",
-        org: "LSV Rinteln · Rinteln, Germany",
+        org: "Fahrenkamp Sasse Flugsport · Rinteln, Germany",
         dates: "October 2023 — February 2024",
         logo: "",
         bullets: [
