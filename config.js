@@ -30,7 +30,7 @@
    2. your tagline ........ HERO → tagline
    3. your photo .......... ABOUT → photo  (drop a file in /assets/img)
    4. one project ......... PROJECTS → first item in the list
-   5. your email .......... CONTACT → email   (and SOCIAL → mail)
+   5. contact form ........ CONTACT → form (endpoint in .env — see DEPLOY.md)
    6. the accent colour ... THEME → palette   ("slate" "forest" "sunset" "violet" "rose" "ocean" "mono")
       (and try THEME → style  "soft" or "flat"  for a whole different look)
 
@@ -100,7 +100,7 @@ const SITE = {
     brand: "John Berroa",
     showThemeToggle: true,   // the light/dark switch
     showDotRail: true,       // the little dots on the right that show which section you're in (set false to hide)
-    commandPalette: true,    // the quick search (press Ctrl/⌘ + K or "/") — jump anywhere, switch theme, copy email
+    commandPalette: true,    // the quick search (press Ctrl/⌘ + K or "/") — jump anywhere, switch theme, links
   },
 
   /* ===================================================================
@@ -172,14 +172,14 @@ const SITE = {
     paragraphs: [
       "I'm a German–American senior data scientist and commercial pilot based in Mülheim an der Ruhr, Germany.",
       "By day I work at PSIORI on safety-critical automation: industrial cranes, material-handling systems, jetways, and rigorous validation before anything moves in the real world. That mindset carries over to flying: disciplined use of checklists, clear procedures, and respect for the machine and the environment.",
-      "My academic background is a Master's in Cognitive Science (AI & neuroinformatics, Universität Osnabrück, Osnabrück, Germany) and a BA in Psychology with a minor in behavioral neuroscience (Stockton University, Galloway, NJ, USA). I tutor and mentor when I can, and off the clock you'll find me riding motorcycles, flying gliders,or botching a new recipe in the kitchen.",
+      "My academic background is a Master's in Cognitive Science (AI & neuroinformatics, Universität Osnabrück) and a BA in Psychology with a minor in behavioral neuroscience (Stockton University). I tutor and mentor when I can, and off the clock you'll find me riding motorcycles, flying gliders, or botching a new recipe in the kitchen.",
     ],
     interests: ["General Aviation", "Motorcycling", "Machine Learning", "Automation", "Cooking", "Gliding", "Reading", "History"],
     quickFacts: [
       { label: "Location",    value: "Mülheim an der Ruhr, Germany" },
       { label: "Nationality", value: "German / American" },
       { label: "Languages",   value: "English · German (B2)" },
-      { label: "Email",       value: "" },
+      { label: "Contact",     value: "Form below", href: "#contact" },
     ],
   },
 
@@ -559,19 +559,13 @@ const SITE = {
   contact: {
     intro: "Get in touch",
     heading: "Let's connect",
-    text: "I'm open to conversations about flying opportunities, automation and data-science work, or mentorship. Email is best; include a bit of context and I'll reply as soon as I can.",
-    email: "",
-    emailButtonLabel: "Send me an email",
+    text: "I'm open to conversations about flying opportunities, automation and data-science work, or mentorship. I'll reply as soon as I can.",
 
-    // OPTIONAL contact form (an add-on). It is OFF by default because it
-    // needs a free third-party service to receive messages.
-    // To turn it on:
-    //   1. Make a free form at https://formspree.io  (or use Netlify Forms)
-    //   2. They give you an address like  https://formspree.io/f/abcwxyz
-    //   3. Paste it into formAction below and set form: true
-    // See the README "Turn on the contact form" recipe for details.
-    form: false,                                    // 👉 EDIT — true to show the form
-    formAction: "https://formspree.io/f/your-id",   // 👉 EDIT — your Formspree (or other) endpoint
+    // Contact form (Formspree or similar). Your inbox stays in Formspree's dashboard.
+    // Do NOT put your email address in this file (see GROWING.md).
+    // Set CONTACT_FORM_ENDPOINT in .env locally, or as a GitHub Actions secret on deploy.
+    form: true,
+    formAction: "",   // filled at runtime from js/contact-endpoint.js (see DEPLOY.md)
   },
 
   /* ===================================================================
@@ -595,11 +589,10 @@ const SITE = {
      Available icon names:
        github · linkedin · x (twitter) · instagram · dribbble · mastodon
        bluesky · youtube · codepen · globe (website) · mail (email)
-     For "mail", write the address with mailto:  — see below. */
+     For mail, use mailto: — or use the contact form and omit the mail icon. */
   social: [
     { icon: "github",   label: "GitHub",   url: "https://github.com/johnberroa" },
     { icon: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/johnberroa" },
-    { icon: "mail",     label: "Email",    url: "https://johnberroa.github.io/#contact" },
   ],
 
 };

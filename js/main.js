@@ -23,6 +23,11 @@
     return;
   }
 
+  if (typeof window.SITE_CONTACT_FORM_ACTION === "string" && window.SITE_CONTACT_FORM_ACTION) {
+    SITE.contact = SITE.contact || {};
+    SITE.contact.formAction = window.SITE_CONTACT_FORM_ACTION;
+  }
+
   const reduceMotion =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -419,7 +424,10 @@
               : "") +
             (d.quickFacts && d.quickFacts.length
               ? '<ul class="about__facts">' + d.quickFacts.map(function (f) {
-                  return '<li><span class="fact-label">' + esc(f.label) + '</span><span class="fact-value">' + esc(f.value) + "</span></li>";
+                  const val = f.href
+                    ? '<a href="' + esc(f.href) + '">' + esc(f.value) + "</a>"
+                    : esc(f.value);
+                  return '<li><span class="fact-label">' + esc(f.label) + '</span><span class="fact-value">' + val + "</span></li>";
                 }).join("") + "</ul>"
               : "") +
           "</div>" +
@@ -520,8 +528,10 @@
     },
 
     contact: function (d) {
-      const form = d.form
-        ? ('<form class="contact-form reveal" action="' + esc(d.formAction) + '" method="POST">' +
+      const formAction = (d.formAction || "").trim();
+      const formReady = d.form && formAction && /^https?:\/\//i.test(formAction) && !/your-id/.test(formAction);
+      const form = formReady
+        ? ('<form id="contact-form" class="contact-form reveal" action="' + esc(formAction) + '" method="POST">' +
             '<div><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" autocomplete="name" required></div>' +
             '<div><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>' +
             '<div><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" required></textarea></div>' +
@@ -531,17 +541,25 @@
             '<button class="btn btn--primary contact-form__submit" type="submit">' + icon("send") + "<span>Send message</span></button>" +
             '<p class="contact-form__status" role="status" aria-live="polite" hidden></p>' +
           "</form>")
-        : "";
+        : d.form
+          ? '<p class="contact-form__status contact-form__status--setup" role="status">Contact form endpoint is not configured yet. See DEPLOY.md.</p>'
+          : "";
       const copyBtn = d.email
         ? '<button class="btn btn--ghost" type="button" data-copy-email="' + esc(d.email) + '" aria-label="Copy email address to clipboard">' + icon("copy") + "<span>Copy email</span></button>"
+        : "";
+      const mailtoBtn = d.email
+        ? '<a class="btn btn--primary" href="mailto:' + esc(d.email) + '">' + icon("mail") + esc(d.emailButtonLabel || "Send me an email") + "</a>"
+        : "";
+      const actions = (mailtoBtn || copyBtn)
+        ? '<div class="contact__actions">' + mailtoBtn + copyBtn + "</div>"
         : "";
       return (
         '<div class="contact__card reveal">' +
           '<h3 class="contact__heading">' + esc(d.heading) + "</h3>" +
           '<p class="contact__text">' + esc(d.text) + "</p>" +
-          '<div class="contact__actions"><a class="btn btn--primary" href="mailto:' + esc(d.email) + '">' + icon("mail") + esc(d.emailButtonLabel) + "</a>" + copyBtn + "</div>" +
-          '<div class="contact__social">' + socialLinks() + "</div>" +
+          actions +
           form +
+          '<div class="contact__social">' + socialLinks() + "</div>" +
         "</div>"
       );
     }
@@ -641,7 +659,9 @@
     return (
       '<div class="container footer__inner">' +
         (f.tagline ? '<p class="footer__tagline">' + esc(f.tagline) + "</p>" : "") +
-        (email ? '<a class="btn btn--ghost btn--small" href="mailto:' + esc(email) + '">' + icon("mail") + esc(email) + "</a>" : "") +
+        (email
+          ? '<a class="btn btn--ghost btn--small" href="mailto:' + esc(email) + '">' + icon("mail") + esc(email) + "</a>"
+          : '<a class="btn btn--ghost btn--small" href="' + esc(indexUrl("#contact")) + '">' + icon("mail") + "Contact</a>") +
         '<div class="footer__social">' + socialLinks() + "</div>" +
         repo +
         credit +
@@ -673,7 +693,7 @@
           '<h2 class="guide__title">Make this site yours in a few minutes</h2>' +
           '<ol class="guide__steps">' +
             '<li><strong>Open <code>config.js</code></strong> in a text editor (<a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code</a> is free and friendly).</li>' +
-            '<li><strong>Edit the lines marked <code>👉 EDIT</code></strong> — start with your name, tagline, photo and email.</li>' +
+            '<li><strong>Edit the lines marked <code>👉 EDIT</code></strong> — start with your name, tagline, photo, and contact form (see DEPLOY.md).</li>' +
             '<li><strong>Save</strong>, then <strong>refresh</strong> this page to see your changes.</li>' +
           "</ol>" +
           '<div class="guide__colours">' +
@@ -1115,8 +1135,9 @@
   })();
 
   /* ===================================================================
-     CONTACT FORM  —  submit without leaving the page (progressive
-     enhancement). If anything is off, the browser's normal POST still works.
+     CONTACT FORM (Formspree AJAX) — POST + FormData + Accept: application/json
+     per https://help.formspree.io/hc/en-us/articles/360013470814
+     Progressive enhancement: without JS, a normal form POST still works.
      =================================================================== */
   (function setupContactForm() {
     const form = document.querySelector(".contact-form");
@@ -1161,12 +1182,12 @@
           return res.json().then(function (data) {
             const msg = data && data.errors && data.errors.length
               ? data.errors.map(function (x) { return x.message; }).join(", ")
-              : "Something went wrong — please try again, or email me directly.";
+              : "Something went wrong — please try again later.";
             setStatus(msg, "error");
           });
         })
         .catch(function () {
-          setStatus("Network error — please check your connection, or email me directly.", "error");
+          setStatus("Network error — please check your connection and try again.", "error");
         })
         .then(function () {
           if (submit) submit.disabled = false;
@@ -1225,6 +1246,9 @@
         run: function () { copyText(email).then(function () { showToast("Email address copied"); }).catch(function () { showToast(email); }); } });
       actions.push({ group: "Actions", label: "Send an email", icon: "mail", keywords: "email mail write message contact " + email,
         run: function () { window.location.href = "mailto:" + email; } });
+    } else if (SITE.contact && SITE.contact.form) {
+      actions.push({ group: "Actions", label: "Open contact form", icon: "mail", keywords: "contact form message email write",
+        run: function () { smoothScrollTo("contact"); } });
     }
     (SITE.social || []).filter(function (s) { return s.url && /^https?:\/\//i.test(s.url); }).forEach(function (s) {
       actions.push({ group: "Links", label: "Open " + (s.label || s.icon), icon: s.icon, keywords: "social open link " + (s.label || "") + " " + s.icon,

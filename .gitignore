@@ -5,6 +5,7 @@
 .env
 .env.*
 !.env.example
+js/contact-endpoint.js
 
 # Operating system clutter
 .DS_Store
