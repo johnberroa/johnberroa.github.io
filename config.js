@@ -385,7 +385,8 @@ const SITE = {
           "ZÜP",
           "AZF",
           "FAA PPL",
-          "Glider & Ultralight",
+          "Glider",
+          "Ultralight",
         ],
       },
       {
