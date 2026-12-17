@@ -314,8 +314,8 @@ textarea:focus-visible, [tabindex]:focus-visible {
 }
 .pill__dot { width: 0.55rem; height: 0.55rem; border-radius: 999px; background: #94a3b8; }
 .pill__dot--open {
-  background: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
 }
 
 .chip {
