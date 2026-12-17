@@ -54,6 +54,23 @@
     return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
   }
 
+  // First part of timeline "dates" (e.g. "September 2019 — Present") for sorting by start.
+  function parseTimelineStart(dates) {
+    if (dates == null || dates === "") return 0;
+    const startPart = String(dates).trim().split(/\s*[—–\-]\s*/)[0].trim();
+    if (!startPart) return 0;
+    const parsed = new Date(startPart);
+    if (!isNaN(parsed.getTime())) return parsed.getTime();
+    const yearOnly = startPart.match(/^(\d{4})$/);
+    if (yearOnly) return new Date(parseInt(yearOnly[1], 10), 0, 1).getTime();
+    const monthYear = startPart.match(/^([A-Za-z]+)\s+(\d{4})$/);
+    if (monthYear) {
+      const withDay = new Date(monthYear[1] + " 1, " + monthYear[2]);
+      if (!isNaN(withDay.getTime())) return withDay.getTime();
+    }
+    return 0;
+  }
+
   // Hero CV buttons: supports cv.items[] or legacy cv.label + cv.file.
   function cvDownloads(hero) {
     if (!hero || !hero.cv || !hero.cv.show) return [];
@@ -395,7 +412,11 @@
      RENDER: section renderers (one per section id)
      =================================================================== */
   function timeline(data) {
-    return '<ul class="timeline reveal">' + (data.items || []).map(function (it) {
+    const items = (data.items || []).slice();
+    items.sort(function (a, b) {
+      return parseTimelineStart(b.dates) - parseTimelineStart(a.dates);
+    });
+    return '<ul class="timeline reveal">' + items.map(function (it) {
       return (
         '<li class="timeline__item">' +
           '<div class="timeline__head">' +
@@ -449,14 +470,51 @@
     },
 
     gallery: function (d) {
-      return '<div class="gallery__grid reveal">' + (d.items || []).map(function (it, idx) {
-        const cap = it.caption || "";
-        return '<button class="gallery__item" type="button" data-full="' + esc(it.image) + '" data-caption="' + esc(cap) +
-          '" aria-label="' + esc(cap || ("Open photo " + (idx + 1))) + '">' +
-          '<img src="' + esc(it.image) + '" alt="' + esc(cap || ("Gallery photo " + (idx + 1))) + '" loading="lazy">' +
-          (cap ? '<span class="gallery__caption">' + esc(cap) + "</span>" : "") +
-          "</button>";
-      }).join("") + "</div>";
+      function normalizeAlbums(data) {
+        if (data.albums && data.albums.length) return data.albums;
+        if (data.items && data.items.length) return [{ name: "Photos", emoji: "📁", items: data.items }];
+        return [];
+      }
+      function renderGrid(items, albumLabel) {
+        return (items || []).map(function (it, idx) {
+          const cap = it.caption || "";
+          const label = cap || (albumLabel ? albumLabel + " — photo " + (idx + 1) : "Open photo " + (idx + 1));
+          return '<button class="gallery__item" type="button" data-full="' + esc(it.image) + '" data-caption="' + esc(cap) +
+            '" aria-label="' + esc(label) + '">' +
+            '<img src="' + esc(it.image) + '" alt="' + esc(cap || label) + '" loading="lazy">' +
+            (cap ? '<span class="gallery__caption">' + esc(cap) + "</span>" : "") +
+            "</button>";
+        }).join("");
+      }
+      const albums = normalizeAlbums(d);
+      if (!albums.length) return "";
+      const tabs = albums.map(function (album, i) {
+        const emoji = album.emoji || "📁";
+        const name = album.name || ("Album " + (i + 1));
+        const panelId = "gallery-album-" + i;
+        const active = i === 0;
+        return '<button class="gallery__tab' + (active ? " is-active" : "") + '" type="button" role="tab"' +
+          ' id="gallery-tab-' + i + '" aria-selected="' + String(active) + '" aria-controls="' + panelId + '"' +
+          ' data-gallery-tab="' + i + '">' +
+          '<span class="gallery__tab-emoji" aria-hidden="true">' + esc(emoji) + "</span>" +
+          '<span class="gallery__tab-label">' + esc(name) + "</span></button>";
+      }).join("");
+      const panels = albums.map(function (album, i) {
+        const panelId = "gallery-album-" + i;
+        const active = i === 0;
+        const grid = renderGrid(album.items, album.name || "");
+        return '<div class="gallery__panel reveal" id="' + panelId + '" role="tabpanel"' +
+          ' aria-labelledby="gallery-tab-' + i + '" data-gallery-panel="' + i + '"' +
+          (active ? "" : " hidden") + ">" +
+          (grid ? '<div class="gallery__grid">' + grid + "</div>" : '<p class="gallery__empty">No photos in this album yet.</p>') +
+          "</div>";
+      }).join("");
+      return (
+        '<div class="gallery reveal">' +
+          '<div class="gallery__tabs" role="tablist" aria-label="Gallery albums">' + tabs + "</div>" +
+          '<div class="gallery__panels">' + panels + "</div>" +
+        "</div>"
+      );
     },
 
     experience: timeline,
@@ -879,19 +937,63 @@
     sectionEls.forEach(function (s) { spy.observe(s); });
   }
 
-  // ---- Gallery lightbox (click a photo to enlarge it; ← / → to browse) ----
-  const galleryItems = Array.prototype.slice.call(document.querySelectorAll(".gallery__item"));
-  if (galleryItems.length) {
-    // Snapshot every photo once, so we can step through them in the viewer.
-    const photos = galleryItems.map(function (btn) {
-      const img = btn.querySelector("img");
-      return {
-        src: btn.getAttribute("data-full"),
-        caption: btn.getAttribute("data-caption") || "",
-        alt: img ? img.alt : "",
-      };
-    });
-    const multiple = photos.length > 1;
+  // ---- Gallery album tabs + lightbox (browse within the active album) ----
+  (function setupGallery() {
+    const galleryRoot = document.querySelector(".gallery");
+    if (!galleryRoot) return;
+
+    const tablist = galleryRoot.querySelector(".gallery__tabs");
+    const tabs = tablist
+      ? Array.prototype.slice.call(tablist.querySelectorAll(".gallery__tab"))
+      : [];
+    const panels = Array.prototype.slice.call(galleryRoot.querySelectorAll(".gallery__panel"));
+
+    function showAlbum(index) {
+      tabs.forEach(function (tab, i) {
+        const on = i === index;
+        tab.classList.toggle("is-active", on);
+        tab.setAttribute("aria-selected", String(on));
+        tab.setAttribute("tabindex", on ? "0" : "-1");
+      });
+      panels.forEach(function (panel, i) {
+        panel.hidden = i !== index;
+      });
+    }
+
+    if (tablist && tabs.length === 1) tablist.hidden = true;
+
+    if (tablist && tabs.length > 1) {
+      tablist.addEventListener("click", function (e) {
+        const tab = e.target.closest(".gallery__tab");
+        if (!tab) return;
+        const index = parseInt(tab.getAttribute("data-gallery-tab"), 10);
+        if (isNaN(index)) return;
+        showAlbum(index);
+        tab.focus();
+      });
+      tablist.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const current = tabs.findIndex(function (t) { return t.getAttribute("aria-selected") === "true"; });
+        if (current < 0) return;
+        e.preventDefault();
+        const next = e.key === "ArrowRight"
+          ? (current + 1) % tabs.length
+          : (current - 1 + tabs.length) % tabs.length;
+        showAlbum(next);
+        tabs[next].focus();
+      });
+    }
+
+    function photosFromPanel(panel) {
+      return Array.prototype.slice.call(panel.querySelectorAll(".gallery__item")).map(function (btn) {
+        const img = btn.querySelector("img");
+        return {
+          src: btn.getAttribute("data-full"),
+          caption: btn.getAttribute("data-caption") || "",
+          alt: img ? img.alt : "",
+        };
+      });
+    }
 
     const lb = document.createElement("div");
     lb.className = "lightbox";
@@ -901,27 +1003,37 @@
     lb.setAttribute("aria-label", "Image viewer");
     lb.innerHTML =
       '<button class="lightbox__close" type="button" aria-label="Close image viewer">' + icon("close") + "</button>" +
-      (multiple
-        ? '<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous photo">' + icon("chevron-left") + "</button>" +
-          '<button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next photo">' + icon("chevron-right") + "</button>"
-        : "") +
+      '<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous photo" hidden>' + icon("chevron-left") + "</button>" +
+      '<button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next photo" hidden>' + icon("chevron-right") + "</button>" +
       '<figure class="lightbox__figure"><img class="lightbox__img" alt=""><figcaption class="lightbox__caption"></figcaption></figure>';
     document.body.appendChild(lb);
     const lbImg = lb.querySelector(".lightbox__img");
     const lbCap = lb.querySelector(".lightbox__caption");
     const lbClose = lb.querySelector(".lightbox__close");
+    const lbPrev = lb.querySelector(".lightbox__nav--prev");
+    const lbNext = lb.querySelector(".lightbox__nav--next");
     let lastFocused = null;
     let current = 0;
+    let activePhotos = [];
 
+    function updateNav() {
+      const multiple = activePhotos.length > 1;
+      lbPrev.hidden = !multiple;
+      lbNext.hidden = !multiple;
+    }
     function showPhoto(i) {
-      current = (i + photos.length) % photos.length;   // wrap around both ends
-      const p = photos[current];
+      if (!activePhotos.length) return;
+      current = (i + activePhotos.length) % activePhotos.length;
+      const p = activePhotos[current];
       lbImg.src = p.src; lbImg.alt = p.alt || p.caption || "";
       lbCap.textContent = p.caption;
       lbCap.style.display = p.caption ? "" : "none";
     }
-    function openLightbox(i) {
-      showPhoto(i);
+    function openLightbox(panel, index) {
+      activePhotos = photosFromPanel(panel);
+      if (!activePhotos.length) return;
+      updateNav();
+      showPhoto(index);
       lb.hidden = false;
       document.body.style.overflow = "hidden";
       lastFocused = document.activeElement;
@@ -932,22 +1044,26 @@
       document.body.style.overflow = "";
       if (lastFocused && lastFocused.focus) lastFocused.focus();
     }
-    galleryItems.forEach(function (btn, i) {
-      btn.addEventListener("click", function () { openLightbox(i); });
+
+    galleryRoot.addEventListener("click", function (e) {
+      const btn = e.target.closest(".gallery__item");
+      if (!btn) return;
+      const panel = btn.closest(".gallery__panel");
+      if (!panel) return;
+      const items = Array.prototype.slice.call(panel.querySelectorAll(".gallery__item"));
+      openLightbox(panel, items.indexOf(btn));
     });
     lbClose.addEventListener("click", closeLightbox);
     lb.addEventListener("click", function (e) { if (e.target === lb) closeLightbox(); });
-    if (multiple) {
-      lb.querySelector(".lightbox__nav--prev").addEventListener("click", function () { showPhoto(current - 1); });
-      lb.querySelector(".lightbox__nav--next").addEventListener("click", function () { showPhoto(current + 1); });
-    }
+    lbPrev.addEventListener("click", function () { showPhoto(current - 1); });
+    lbNext.addEventListener("click", function () { showPhoto(current + 1); });
     document.addEventListener("keydown", function (e) {
       if (lb.hidden) return;
       if (e.key === "Escape") closeLightbox();
-      else if (multiple && e.key === "ArrowLeft") { e.preventDefault(); showPhoto(current - 1); }
-      else if (multiple && e.key === "ArrowRight") { e.preventDefault(); showPhoto(current + 1); }
+      else if (activePhotos.length > 1 && e.key === "ArrowLeft") { e.preventDefault(); showPhoto(current - 1); }
+      else if (activePhotos.length > 1 && e.key === "ArrowRight") { e.preventDefault(); showPhoto(current + 1); }
     });
-  }
+  })();
 
   // ---- Stats count-up (gentle; respects reduced-motion) ------------
   const statValues = document.querySelectorAll(".stat__value");

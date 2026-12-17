@@ -151,12 +151,12 @@ const SITE = {
   sections: [
     { id: "about",        nav: "About",        show: true  },
     { id: "now",          nav: "Now",          show: true  },  // safe to delete
-    { id: "stats",        nav: "Flight time",  show: true },
+    { id: "stats",        nav: "Hours",        show: true },
     { id: "experience",   nav: "Experience",   show: true  },
     { id: "education",    nav: "Education",     show: true  },
     { id: "skills",       nav: "Skills",       show: true  },
     { id: "blog",         nav: "Blog",         show: true  },
-    { id: "gallery",      nav: "Gallery",      show: false },
+    { id: "gallery",      nav: "Gallery",      show: true },
     { id: "writing",      nav: "Writing",      show: false },
     { id: "testimonials", nav: "References",   show: false },
     { id: "contact",      nav: "Contact",      show: true  },
@@ -172,9 +172,10 @@ const SITE = {
     paragraphs: [
       "I'm a German–American senior data scientist and commercial pilot based in Mülheim an der Ruhr, Germany.",
       "By day I work at PSIORI on safety-critical automation: industrial cranes, material-handling systems, jetways, and rigorous validation before anything moves in the real world. That mindset carries over to flying: disciplined use of checklists, clear procedures, and respect for the machine and the environment.",
+      "On the aviation side I hold a CPL(A) with multi-engine instrument rating and ATPL theory credit, trained at FFL. I have logged more than 240 hours across single- and multi-engine piston aircraft, and another 60+ hours in gliders. I am looking for my first cockpit role and hope to join a strong, effective, and professional pilot team.",
       "My academic background is a Master's in Cognitive Science (AI & neuroinformatics, Universität Osnabrück) and a BA in Psychology with a minor in behavioral neuroscience (Stockton University). I tutor and mentor when I can, and off the clock you'll find me riding motorcycles, flying gliders, or botching a new recipe in the kitchen.",
     ],
-    interests: ["General Aviation", "Motorcycling", "Machine Learning", "Automation", "Cooking", "Gliding", "Reading", "History"],
+    interests: ["General Aviation", "Motorcycling", "Photography", "Machine Learning", "Automation", "Cooking", "Gliding", "Reading", "History"],
     quickFacts: [
       { label: "Location",    value: "Mülheim an der Ruhr, Germany" },
       { label: "Nationality", value: "German / American" },
@@ -205,7 +206,7 @@ const SITE = {
        value · any text — "5+", "100%", "30"
        label · what the number means */
   stats: {
-    intro: "Logbook at a glance (hours)",
+    intro: "Flight time and recency at a glance",
     items: [
       { value: "240+",  label: "Total time" },
       { value: "140+",  label: "Cross country" },
@@ -224,7 +225,7 @@ const SITE = {
      Copy a whole { ... } block to add another entry. Each block:
        title  · your role / position
        org    · the place (company, school, group…)
-       dates  · any text, e.g. "2022 — Present"
+       dates  · any text, e.g. "2022 — Present" (sorted by start date, newest first)
        logo   · OPTIONAL small image path, or "" for none
        bullets· 1–3 short lines about what you did (a list) */
   experience: {
@@ -343,6 +344,25 @@ const SITE = {
         ],
       },
       {
+        title: "Ultralicht Lizenz",
+        org: "LSV Rinteln · Rinteln, Germany",
+        dates: "October 2023 — February 2024",
+        logo: "",
+        bullets: [
+          "Ultralight aircraft license.",
+        ],
+      },
+      {
+        title: "SPL",
+        org: "LSV Rinteln · Rinteln, Germany",
+        dates: "August 2020 — October 2023",
+        logo: "",
+        bullets: [
+          "Sailplane license.",
+          "Volunteered as Flugleiter/Betriebsleiter.",
+        ],
+      },
+      {
         title: "M.Sc. Cognitive Science",
         org: "Universität Osnabrück · Osnabrück, Germany",
         dates: "2016 — 2020",
@@ -366,6 +386,22 @@ const SITE = {
           "Honors program.",
         ],
       },
+      {
+        title: "PPL",
+        org: "Ocean Aire Flight School · Berkeley, NJ, USA",
+        dates: "December 2007 — February 2009",
+        logo: "",
+        bullets: [
+          "FAA private pilot license.",
+        ],
+      },
+      {
+        title: "High School Diploma",
+        org: "Barnegat High School · Barnegat, NJ, USA",
+        dates: "September 2006 — June 2010",
+        logo: "",
+        bullets: [],
+      },
     ],
   },
 
@@ -380,7 +416,8 @@ const SITE = {
       {
         name: "Licenses & ratings",
         items: [
-          "CPL(A) ME-IR with ATPL theory credit",
+          "CPL(A) ME-IR",
+          "ATPL theory credit",
           "EASA and FAA Class 1 Medical",
           "ZÜP",
           "AZF",
@@ -488,21 +525,93 @@ const SITE = {
   },
 
   /* ===================================================================
-     ===== GALLERY  (a photo grid) — safe to delete ===================
+     ===== GALLERY  (album tabs + photo grid) — safe to delete =========
      ===================================================================
-     Click a photo to enlarge it (a simple built-in lightbox). Drop your
-     images in /assets/img and list them here. Square-ish photos look best.
-       image   · the picture path
-       caption · OPTIONAL — shown under the photo and in the viewer ("" hides it) */
+     Album tabs switch between grids. Click a photo to enlarge (lightbox).
+     Drop images in /assets/img and list them under an album below.
+       name    · album label on the tab
+       emoji   · OPTIONAL tab icon (defaults to folder)
+       items[] · { image, caption } — caption optional */
   gallery: {
-    intro: "A few moments & visuals",
-    items: [
-      { image: "assets/img/gallery-1.svg", caption: "Add a caption — or leave it blank" }, // 👉 EDIT
-      { image: "assets/img/gallery-2.svg", caption: "Click a photo to enlarge it" },
-      { image: "assets/img/gallery-3.svg", caption: "" },
-      { image: "assets/img/gallery-4.svg", caption: "Swap these for your own pictures" },
-      { image: "assets/img/gallery-5.svg", caption: "" },
-      { image: "assets/img/gallery-6.svg", caption: "Add or remove as many as you like" },
+    intro: "A peak at my life in squares",
+    albums: [
+      {
+        name: "Flying",
+        emoji: "✈️",
+        items: [
+          { image: "assets/img/gallery/flying/a7r00471.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-2424-2.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-2427-2.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-2448-2.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-2524.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-2656-2.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-2685.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-2747-2.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-3188.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-3243.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-3587.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-3875.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-4479-2.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-4673.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-4926.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-5088-3.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-6597.jpg", caption: "" },
+          { image: "assets/img/gallery/flying/img-6627.jpg", caption: "" },
+        ],
+      },
+      {
+        name: "Motorcycle",
+        emoji: "🏍️",
+        items: [
+          { image: "assets/img/gallery/bike/cinematic-tunnel-sportbike-portrait-bw-3.jpg", caption: "" },
+          { image: "assets/img/gallery/bike/img-0320.jpg", caption: "" },
+          { image: "assets/img/gallery/bike/img-0649.jpg", caption: "" },
+          { image: "assets/img/gallery/bike/img-2283.jpg", caption: "" },
+          { image: "assets/img/gallery/bike/img-2286.jpg", caption: "" },
+        ],
+      },
+      {
+        name: "Travel",
+        emoji: "🧳",
+        items: [
+          { image: "assets/img/gallery/travel/img-0098.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-0398-1.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-0837.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-0874.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-0879.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-0889.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-1532.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-1614-1.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-1747.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-1830.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-1946.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-2011.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-2999.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-3326.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-3349.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-3689-1.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-3715.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-3844.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-4033.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-4245.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-4933.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-5478.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-5682.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-5838.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-5931.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-5932.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-5979.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-6126.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-6480.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-6945.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-7086.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-8838.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-8904.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-9003.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-9057.jpg", caption: "" },
+          { image: "assets/img/gallery/travel/img-9990.jpg", caption: "" },
+        ],
+      },
     ],
   },
 
@@ -560,7 +669,7 @@ const SITE = {
   contact: {
     intro: "Get in touch",
     heading: "Let's connect",
-    text: "I'm open to conversations about flying opportunities, automation and data-science work, or mentorship. I'll reply as soon as I can.",
+    text: "I'm open to conversations about flying opportunities, automation and data science work, or mentorship. I'll reply as soon as I can.",
 
     // Contact form (Formspree or similar). Your inbox stays in Formspree's dashboard.
     // Do NOT put your email address in this file (see GROWING.md).
